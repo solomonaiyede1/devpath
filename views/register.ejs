@@ -1,0 +1,19 @@
+<%- include('./partials/header') %>
+
+    <div class="alert alert-info">
+        <h3>*Please, register below</h3>
+    </div>
+    <div class="form mx-auto" style="width: 40%;" >
+        <form method="post" action="/register">
+            <input type="text" name="full_name" id="" class="form-control" placeholder="Enter your fullname"><br>
+            <input type="text" name="phone_number" class="form-control" placeholder="Enter your phone number here"><br>
+            <input type="email" name="email" id="" class="form-control" placeholder="Enter your email here"><br>
+            <input type="password" name="password" class="form-control" id="" placeholder="Enter your password"><br>
+            <center>
+                <button type="submit" class="form-control" style="background-color: blueviolet; color: white;">Register</button>
+            </center>
+            <a href="/login" class="btn btn-link">Have registered? Login here</a>
+
+        </form>
+    </div>
+    </div>
