@@ -1,11 +1,18 @@
 var express= require('express')
 var { MongoClient } = require('mongodb')
 var bodyParser= require('body-parser')
+var session= require('express-session')
 
 var app= express()
 
 app.use(express.static('public'))
 app.use(bodyParser.urlencoded({extended: true}))
+app.use(session({
+    secret: '12345678',
+    saveUninitialized: false,
+    resave: false,
+    cookie: {maxAge: 60*60*1000} //1 hour= 60*60*1000
+}))
 
 app.set('view engine', 'ejs')
 app.set('views', './views')
@@ -44,7 +51,7 @@ app.post('/register', function(req, res){
     var email= req.body.email
     var password= req.body.password
 
-    const client= new MongoClient("mongodb://localhost:27017/")
+   const client= new MongoClient("mongodb://localhost:27017/")
     client.connect()
     console.log("connection successful")
 
@@ -55,21 +62,50 @@ app.post('/register', function(req, res){
 
 })
 
-// app.get('/test', function(req, res){
-//     var url= "mongodb://localhost:27017/"
-//     var client= new MongoClient(url)
-//     client.connect()
-//     res.send("1 item inserted successfully")
-//     var db= client.db('school')
-//    db.collection('class').insertOne({name: "Nnnenna", age: 14})
-//     console.log("1 item inserted")
-// })
+const client= new MongoClient("mongodb://localhost:27017/")
+client.connect()
+const db= client.db("devpath")
 
 app.get('/login', function(req, res){
     res.render("login")
 })
 
+app.post('/login', async function(req, res){
+    req.session.email= req.body.email
+    req.session.password= req.body.password
 
+    const user= await db.collection("users").findOne({email: req.session.email, password: req.session.password})
+    
+    if(user){
+        res.redirect('/dashboard')
+    }else{
+        res.redirect('/login')
+    }
+
+})
+
+
+app.get('/dashboard', function(req, res){
+    if(req.session.email){
+        res.render('dashboard', {email: req.session.email})
+    }else{
+        res.redirect('/login')
+    }
+    
+})
+
+app.get('/profile', function(req, res){
+    if(req.session.email){
+        res.render('profile', {email: req.session.email})
+    }else{
+        res.redirect('/login')
+    }
+})
+
+app.get('/logout', function(req, res){
+    req.session.destroy()
+    res.redirect('/login')
+})
 app.listen(5000, function(){
     console.log("Server running on Port 5000")
 })
